@@ -1,10 +1,27 @@
 @import "tailwindcss";
 
+/* Font vars from next/font */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-geist-sans: var(--font-geist-sans);
+  --font-geist-mono: var(--font-geist-mono);
+
+  /* Your design tokens (dark defaults) */
+  --background: #07683f;
+  --foreground: #ededed;
+  --canvas: #00563B;
+
+  color-scheme: dark; /* browsers use dark UI */
 }
 
+/* Optional: if you ever want to respect light mode again */
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #ffffff;
+    --foreground: #171717;
+  }
+}
+
+/* Tailwind theme hook (optional) */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -12,15 +29,69 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  height: 100%;
+  background-color: #1E3A8A;  /* site-wide blue */
+  color: #ededed;          /* light gray text */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
 }
+
+.tag {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.tag.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* === Minimal clip utility for the slide nav === */
+:root{
+  /* set these to your actual header/footer heights */
+  --topbar-h: 64px;
+  --footer-h: 80px;
+}
+
+/* Add this class to your slide-nav element */
+.clip-between-top-and-footer{
+  /* Visually clip the element so it cannot render into the bands */
+  clip-path: inset(var(--topbar-h) 0 var(--footer-h) 0);
+  /* Improves perf on hover-animated navs that expand */
+  will-change: clip-path;
+}
+
+/* Put this on your 3D model wrapper */
+.not-blurred-when-nav-open {
+  position: relative;   /* z-index only works on positioned elements */
+  z-index: 58;          /* above backdrop (55), below nav (60) */
+}
+
+/* Optional: when nav is open, prevent the model from being interactable */
+:root[data-nav-open="true"] .not-blurred-when-nav-open {
+  pointer-events: none;
+}
+
+/* Prevent accidental horizontal scroll */
+html, body { overflow-x: clip; } /* if this causes issues, use hidden */
+
+/* Safer full-bleed helper */
+.full-bleed {
+  width: 100dvw;
+  margin-left: calc(50% - 50dvw);
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+/* ✅ FIXED: no :global() in global.css */
+.modelWrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
