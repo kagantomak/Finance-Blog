@@ -1,170 +1,92 @@
 'use client'
 
 import * as React from 'react'
-import { useInView } from 'react-intersection-observer'
-import dynamic from 'next/dynamic'
+import LeverScene from './LeverScene'
 
-// ✅ Correct dynamic import for a *default export* component
-// (this works perfectly if LeverBoxes.tsx ends with `export default function LeverBoxes() { ... }`)
-const LeverBoxes = dynamic(() => import('../components/LeverBoxes'), {
-  ssr: false,
-})
-
-type Tab = { title: string; content: React.ReactNode }
-
-const DEFAULT_TABS: Tab[] = [
-  {
-    title: 'Explain the mechanics of private capital',
-    content:
-      'We get to the heart of private capital by taking questions people take for granted and examining them more closely. We explore incentives and constraints across stakeholders to show why the system works the way it does.',
-  },
-  {
-    title: 'Tell stories of the private capital world',
-    content:
-      'We trace the history of private capital and name the contributions of key players along the way. We connect the dots between important episodes so the system makes sense.',
-  },
-  {
-    title: 'Reveal the forces behind private capital decisions',
-    content:
-      'We analyze real decisions made by many firms to understand their rationale and evaluate outcomes. We formulate decisions of our own to make comparisons.',
-  },
-]
-
-const IMAGE_H = '54vh'
-
-export default function SecondViewport({
-  tabs = DEFAULT_TABS,
-}: {
-  tabs?: Tab[]
-}) {
-  const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true })
+export default function SecondViewport() {
+  const [shown, setShown] = React.useState<{ red: boolean; blue: boolean; green: boolean }>({
+    red: false,
+    blue: false,
+    green: false,
+  })
+  const handleLever = (c: 'red' | 'blue' | 'green') => setShown(s => ({ ...s, [c]: true }))
 
   return (
     <section
       style={{
-        background: '#000000ff',
-        color: '#fff',
-        width: '100dvw',
-        marginLeft: 'calc(50% - 50dvw)',
-        padding: '10vh 4dvw',
+        background: '#1a161f',
+        position: 'relative',
+        isolation: 'isolate',
+        overflow: 'clip',
+        clipPath: 'inset(0)',
+        contain: 'paint',
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
       <div
-        className="sv-grid"
+        className="modelWrap"
         style={{
-          maxWidth: 1400,
-          margin: '0 auto',
-          display: 'grid',
-          gap: '2.5dvw',
-          gridTemplateColumns: 'minmax(360px, 0.95fr) minmax(520px, 1.05fr)',
-          gridTemplateRows: 'auto 1fr',
-          gridTemplateAreas: `
-            "title ."
-            "tabs  image"
-          `,
-          alignItems: 'start',
+          width: '56vw',
+          maxWidth: 960,
+          height: '65vh',
+          minHeight: 320,
+          borderRadius: 16,
+          overflow: 'hidden',
+          background: 'transparent',
+          position: 'relative',
         }}
       >
-        {/* Row 1, left only: section title */}
-        <h2
-          style={{
-            gridArea: 'title',
-            fontSize: 'clamp(22px, 2.6dvw, 36px)',
-            fontWeight: 800,
-            letterSpacing: '-0.02em',
-            lineHeight: 1,
-            margin: 0,
-            marginBottom: '1.2vh',
-          }}
-        >
-          Our Goal:
-        </h2>
-
-        {/* Row 2, left: cards */}
-        <div
-          style={{
-            gridArea: 'tabs',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.8vh',
-          }}
-        >
-          {tabs.map((t, i) => (
-            <div
-              key={t.title + i}
-              style={{
-                border: '1px solid rgba(255,255,255,0.12)',
-                borderRadius: 12,
-                background: 'rgba(255,255,255,0.06)',
-                boxShadow: '0 0 0 1px rgba(0,0,0,0.06) inset',
-                overflow: 'hidden',
-              }}
-            >
-              <div style={{ padding: '16px 18px 0 18px' }}>
-                <span
-                  style={{
-                    fontSize: 'clamp(15px, 1.2dvw, 18px)',
-                    fontWeight: 700,
-                    letterSpacing: '-0.01em',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                  title={t.title}
-                >
-                  {t.title}
-                </span>
-              </div>
-
-              <div
-                style={{
-                  padding: '10px 18px 16px 18px',
-                  color: 'rgba(255,255,255,0.9)',
-                  fontSize: 'clamp(14px, 1.05dvw, 16px)',
-                  lineHeight: 1.5,
-                }}
-              >
-                {t.content}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Row 2, right: 3D viewport */}
-        <div
-          ref={ref}
-          style={{
-            gridArea: 'image',
-            position: 'relative',
-            width: '100%',
-            height: '60vh',
-            minHeight: 440,
-            borderRadius: 16,
-            marginTop: '-0.4vh',
-            marginLeft: '2dvw',
-            overflow: 'hidden',
-            background: 'transparent',
-            border: '1px solid rgba(0, 0, 0, 1)',
-          }}
-        >
-          {/* Lazy-load LeverBoxes only when visible */}
-          {inView && <LeverBoxes />}
-        </div>
+        <div className="glow" />
+        <LeverScene
+          hdr="/hdr/Model2.hdr"
+          envMapIntensity={1.2}
+          exposure={1.32}
+          blur={0.08}
+          onLever={handleLever}
+        />
       </div>
 
-      {/* Mobile layout */}
+      <span className={`tag red ${shown.red ? 'show' : ''}`}>
+        Some levers hide in plain sight.
+      </span>
+      <span className={`tag blue ${shown.blue ? 'show' : ''}`}>
+        Some levers are harder to see.
+      </span>
+      <span className={`tag green ${shown.green ? 'show' : ''}`}>
+        Every lever reveals something new.
+      </span>
+
       <style jsx>{`
-        @media (max-width: 900px) {
-          .sv-grid {
-            grid-template-columns: 1fr;
-            grid-template-rows: auto auto auto;
-            grid-template-areas:
-              "title"
-              "tabs"
-              "image";
-            gap: 2.4vh;
-          }
+        .glow {
+          position: absolute; inset: 0;
+          background: radial-gradient(60% 60% at 55% 50%, rgba(0,0,0,0.06), rgba(0,0,0,0) 70%);
+          pointer-events: none; z-index: 0;
         }
+
+        .tag {
+          position: absolute;
+          padding: 10px 14px; border-radius: 12px;
+          background: rgba(255,255,255,0.86); backdrop-filter: blur(6px);
+          font-weight: 700; letter-spacing: 0.01em; border: 3px solid transparent;
+          box-shadow: 0 6px 20px rgba(0,0,0,0.12); pointer-events: none; opacity: 0;
+          transform: translateY(8px); transition: opacity .45s ease, transform .45s ease;
+          white-space: nowrap; color: #000;
+        }
+        .tag.show { opacity: 1; transform: translateY(0); }
+        .tag.red   { border-color: #e11d48; top: 12%; left: 8%; }
+        .tag.blue  { border-color: #2563eb; bottom: 12%; left: 8%; }
+        .tag.green { border-color: #16a34a; bottom: 12%; right: 8%; }
+
+        .modelWrap :global(canvas) { cursor: grab; }
+        .modelWrap :global(canvas:active) { cursor: grabbing; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+
+        @media (prefers-reduced-motion: reduce) {}
       `}</style>
     </section>
   )

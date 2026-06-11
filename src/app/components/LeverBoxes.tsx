@@ -5,7 +5,7 @@ import { useGLTF } from '@react-three/drei'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
-function FitCameraToModel({ object }: { object: THREE.Object3D }) {
+function FitCameraToModel({ object, multiplier = 3 }: { object: THREE.Object3D; multiplier?: number }) {
   const { camera } = useThree()
 
   useEffect(() => {
@@ -20,28 +20,33 @@ function FitCameraToModel({ object }: { object: THREE.Object3D }) {
     const maxDim = Math.max(size.x, size.y, size.z)
     const fov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180)
     let cameraZ = Math.abs(maxDim / (2 * Math.tan(fov / 2)))
-    cameraZ *= 1.31 // give some padding
+    cameraZ *= multiplier
 
-    // ✅ Position the camera in front of the model
     camera.position.set(center.x, center.y, cameraZ)
-
-    // ✅ Look directly toward the center of the model
     camera.lookAt(center)
-  }, [object, camera])
+  }, [object, camera, multiplier])
 
   return null
 }
 
-function LeverBoxesModel() {
-  const { scene, animations } = useGLTF('/Rotating_Squares.glb', true) as any
+function LeverBoxModel({ src, rotationY = -Math.PI / 2, multiplier = 3, scale = 1 }: {
+  src: string; rotationY?: number; multiplier?: number; scale?: number
+}) {
+  const { scene: rawScene, animations } = useGLTF(src, true) as any
+  const scene = rawScene.clone(true)  // ← clone it
   const modelRef = useRef<THREE.Group>(null)
+  // ... rest stays the same
 
   useEffect(() => {
     if (!scene) return
 
-    // ✅ Rotate the model so that its "front" faces the camera
-    // Blender → Three.js axis correction
-    scene.rotation.y = -Math.PI / 2 // try flipping direction if still wrong
+    const debugBox = new THREE.Box3().setFromObject(scene)
+    const debugSize = new THREE.Vector3()
+    debugBox.getSize(debugSize)
+    console.log(src, debugSize)
+
+    scene.rotation.y = rotationY
+    scene.scale.setScalar(scale)
 
     if (animations && animations.length > 0) {
       const mixer = new THREE.AnimationMixer(scene)
@@ -57,17 +62,19 @@ function LeverBoxesModel() {
       }
       animate()
     }
-  }, [animations, scene])
+  }, [animations, scene, rotationY, scale])
 
   return (
     <>
       <primitive object={scene} ref={modelRef} />
-      <FitCameraToModel object={scene} />
+      <FitCameraToModel object={scene} multiplier={multiplier} />
     </>
   )
 }
 
-export default function LeverBoxes() {
+export default function LeverBoxes({ src, rotationY, multiplier, scale }: {
+  src: string; rotationY?: number; multiplier?: number; scale?: number
+}) {
   return (
     <Canvas
       style={{ background: 'transparent', width: '100%', height: '100%' }}
@@ -75,9 +82,11 @@ export default function LeverBoxes() {
     >
       <ambientLight intensity={1.2} />
       <directionalLight position={[3, 3, 5]} intensity={1.4} />
-      <LeverBoxesModel />
+      <LeverBoxModel src={src} rotationY={rotationY} multiplier={multiplier} scale={scale} />
     </Canvas>
   )
 }
 
-useGLTF.preload('/Rotating_Squares.glb')
+useGLTF.preload('/LeverBox_red.glb')
+useGLTF.preload('/LeverBox_blue.glb')
+useGLTF.preload('/LeverBox_green.glb')
