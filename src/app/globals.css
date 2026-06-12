@@ -33,6 +33,7 @@
 
 html, body {
   height: 100%;
+  overflow: hidden;
   background-color: #ffffff;
   color: #ededed;
 }
@@ -97,3 +98,13 @@ html, body { overflow-x: clip; } /* if this causes issues, use hidden */
   height: 100% !important;
 }
 
+#smooth-wrapper {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#smooth-content {
+  overflow: visible;
+  width: 100%;
+}

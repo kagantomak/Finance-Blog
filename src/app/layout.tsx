@@ -4,7 +4,7 @@ import "./globals.css";
 
 import TopBar from "./components/TopBar";
 import SlideNav from "./components/SlideNav";
-import Footer from "./components/Footer";
+import LayoutFooter from "./components/LayoutFooter";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1 w-full">
           {children}
         </main>
-        <Footer />
+        <LayoutFooter />
       </body>
     </html>
   );
