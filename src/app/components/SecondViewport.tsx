@@ -8,7 +8,7 @@ import LeverScene from './LeverScene'
 gsap.registerPlugin(ScrollTrigger)
 
 const FULL_ROTATION = 2 * Math.PI
-const SCROLL_DISTANCE = 3500 // increased from 1500 — slows rotation relative to scroll
+const SCROLL_DISTANCE = 3500
 
 const LEVER_THRESHOLDS: Array<{ color: 'red' | 'blue' | 'green'; progress: number }> = [
   { color: 'red', progress: 0 },
@@ -31,7 +31,6 @@ export default function SecondViewport() {
   const firedRef = React.useRef<Set<'red' | 'blue' | 'green'>>(new Set())
   const handleLever = (c: 'red' | 'blue' | 'green') => setShown(s => ({ ...s, [c]: true }))
 
-  // Only register the ScrollTrigger/pin once the scene has rendered at least one frame.
   React.useEffect(() => {
     if (!ready) return
     const section = sectionRef.current
@@ -64,7 +63,6 @@ export default function SecondViewport() {
       },
     })
 
-    // give layout a moment to settle, then recalc trigger positions
     ScrollTrigger.refresh()
 
     return () => {
@@ -110,20 +108,20 @@ export default function SecondViewport() {
           exposure={1.32}
           blur={0.08}
           onLever={handleLever}
-          onRotation={() => setReady(true)} // fires every frame once the scene is rendering
+          onRotation={() => setReady(true)}
           controlledAngle={angle}
           triggerLever={triggerLever}
         />
       </div>
 
-      <span className={`tag red ${shown.red ? 'show' : ''}`}>
-        
-      </span>
       <span className={`tag blue ${shown.blue ? 'show' : ''}`}>
-        
+        Entrepreneurial<br/>Experiments
       </span>
       <span className={`tag green ${shown.green ? 'show' : ''}`}>
-        
+        Quantitative<br/>Models
+      </span>
+      <span className={`tag red ${shown.red ? 'show' : ''}`}>
+        Fintech Tools
       </span>
 
       <style jsx>{`
@@ -133,55 +131,56 @@ export default function SecondViewport() {
           pointer-events: none; z-index: 0;
         }
 
-.tag {
+        .tag {
           position: absolute;
-          padding: 24px 32px;
-          background: rgba(255,255,255,0.86);
-          backdrop-filter: blur(6px);
-          font-weight: 700; letter-spacing: 0.01em;
-          box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+          font-family: var(--font-bebas);
+          font-size: clamp(1.2rem, 2.2vw, 2rem);
+          letter-spacing: 0.05em;
           pointer-events: none; opacity: 0;
-          transform: translateY(8px);
-          transition: opacity .45s ease, transform .45s ease;
+          transition: opacity .45s ease;
           color: #000;
-          display: flex;
-          align-items: flex-start;
-          justify-content: flex-start;
           z-index: 1;
+          line-height: 1.1;
         }
-        .tag.show { opacity: 1; transform: translateY(0); }
+        .tag.show { opacity: 1; }
 
         .tag.blue {
   top: 0; left: 0;
   width: 28%; height: 75%;
   clip-path: polygon(0 0, 100% 0, 0 100%);
-  padding-top: 10%;
   background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(219,234,254,0.92) 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 8% 12% 0 3%;
 }
 
-.tag.green {
-  top: 0; right: 0;
-  width: 28%; height: 75%;
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-  justify-content: flex-end;
-  padding-top: 10%;
-  background: linear-gradient(225deg, rgba(255,255,255,0.92) 0%, rgba(220,252,231,0.92) 100%);
-}
+        .tag.green {
+          top: 0; right: 0;
+          width: 28%; height: 75%;
+          clip-path: polygon(0 0, 100% 0, 100% 100%);
+          background: linear-gradient(225deg, rgba(255,255,255,0.92) 0%, rgba(220,252,231,0.92) 100%);
+          display: flex;
+          align-items: flex-start;
+          justify-content: flex-end;
+          padding: 8% 6% 0 8%;
+          text-align: right;
+        }
 
-.tag.red {
-  bottom: 0; left: 50%;
-  transform: translateX(-50%) translateY(8px);
-  width: 60%; height: 18%;
-  clip-path: polygon(15% 0, 85% 0, 100% 100%, 0% 100%);
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(254,226,226,0.92) 100%);
-}
-        .tag.red.show { transform: translateX(-50%) translateY(0); }
+        .tag.red {
+          bottom: 0; left: 50%;
+          transform: translateX(-50%);
+          width: 60%; height: 18%;
+          clip-path: polygon(15% 0, 85% 0, 100% 100%, 0% 100%);
+          background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(254,226,226,0.92) 100%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+        }
+        .tag.red.show { opacity: 1; }
 
-        .modelWrap :global(canvas) { cursor: grab; }
-        .modelWrap :global(canvas:active) { cursor: grabbing; }
+        .modelWrap :global(canvas) { cursor: default; }
       `}</style>
     </div>
   )

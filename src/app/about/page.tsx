@@ -5,21 +5,8 @@ export default function AboutPage() {
       <h1 className="text-2xl font-semibold text-black">About the Blog</h1>
       <div className="mt-4 space-y-5 text-gray-700 leading-relaxed">
         <p>
-  {/*Founded in 2025,*/} <em className="italic">Hidden Levers</em> is a blog that decodes the logic
-  behind private capital deals. Here, I address questions in private
-  markets by researching, analyzing data with mathematical tools, and
-  interpreting my findings through an economic lens. My goal is to
-  reveal why capital flows the way it does and to uncover the <em className="italic">levers </em>
-  that direct and reroute it within private channels that are hidden
-  from view.
+  {/*Founded in 2025,*/} This is a blog I created to share with you the entire process behind the projects I build and the results I obtain from them. Here, I show you the <strong>builder's perspective</strong> on the markets, both the brainstorming phase to decide whether an idea is profitable and the execution phase that brings that idea to fruition. There are many perspectives on the market - those of the investor, politician, consumer, and others - but the builder's perspective is distinctive: it draws on coveted information about production and offers an insider's view of what really makes markets tick in the first place. I hope that this perspective will help you understand markets better and inspire you to pursue projects of your own.
 </p>
-        <p>
-          I mainly write about growth rounds and buyouts, occasionally entering
-          banking territory when relevant. Additionally, I map investor
-          reasoning through terms, incentives, and capital structure. While the
-          content can get technical, I balance it with playful economic
-          commentary for you.
-        </p>
       </div>
 
       {/* About Me */}
@@ -31,12 +18,8 @@ export default function AboutPage() {
           early banking experience through internships.
         </p>
         <p>
-          I approach each question I pick on this blog as a puzzle. Piece by
-          piece, I work toward answers to questions that are initially
-          confusing. I started this blog out of curiosity about private capital,
-          and this is where I share what I’m learning. And when I’m not
-          writing, you’ll find me on the sand, under the sun, sipping an
-          ice-cold soda.
+For a very long time, I felt as though something was missing from my life. I enjoyed trading in the financial markets and exploring the mathematical backbone of systems, but I couldn’t really see myself spending my career just studying these things. It’s because, all along, I wanted to build something that might actually be used by someone. While I am not an expert, through these blog posts, I wish to become the builder I dream of being, and I'm ready to experiment in daring ways going forward. 
+
         </p>
       </div>
     </section>

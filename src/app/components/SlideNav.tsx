@@ -15,9 +15,6 @@ export default function SlideNav() {
   const [open, setOpen] = useState(false);
   const [hovering, setHovering] = useState(false);
 
-  // Track current scroll position for lock/unlock
-  const lockedY = useRef(0);
-
   // Edge-hover to open; auto-close when you leave the panel
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -31,54 +28,17 @@ export default function SlideNav() {
     return () => window.removeEventListener("mousemove", onMove);
   }, [hovering]);
 
-  // Prevent page scroll WITHOUT jumping to top (position:fixed lock)
-  useEffect(() => {
+ useEffect(() => {
     const root = document.documentElement;
-    const body = document.body;
-
     if (open) {
-      lockedY.current = window.scrollY || window.pageYOffset || 0;
-
-      // Lock the viewport where it is
-      body.style.position = "fixed";
-      body.style.top = `-${lockedY.current}px`;
-      body.style.left = "0";
-      body.style.right = "0";
-      body.style.width = "100%";
-
-      // Optional: mark <html> for any global CSS hooks you want
       root.setAttribute("data-nav-open", "true");
     } else {
-      // Restore document flow
-      body.style.position = "";
-      body.style.top = "";
-      body.style.left = "";
-      body.style.right = "";
-      body.style.width = "";
-
-      document.documentElement.setAttribute("data-nav-open", "false");
-
-      // Put the user back exactly where they were
-      if (lockedY.current) {
-        window.scrollTo(0, lockedY.current);
-      }
+      root.setAttribute("data-nav-open", "false");
     }
-
-    // Safety: if component unmounts while open, restore state
     return () => {
-      if (body.style.position === "fixed") {
-        body.style.position = "";
-        const y = Math.abs(parseInt(body.style.top || "0", 10)) || lockedY.current || 0;
-        body.style.top = "";
-        body.style.left = "";
-        body.style.right = "";
-        body.style.width = "";
-        root.removeAttribute("data-nav-open");
-        window.scrollTo(0, y);
-      }
-    };
+      root.removeAttribute("data-nav-open");
+    }
   }, [open]);
-
   // Close on ESC for convenience
   useEffect(() => {
     if (!open) return;
