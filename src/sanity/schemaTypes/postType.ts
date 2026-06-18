@@ -27,7 +27,7 @@ export const postType = defineType({
       name: 'mainImage',
       type: 'image',
       options: {
-        hotspot: true,
+        hotspot: true,    
       },
       fields: [
         defineField({
@@ -37,6 +37,12 @@ export const postType = defineType({
         })
       ]
     }),
+    defineField({
+  name: 'excerpt',
+  title: 'Excerpt',
+  type: 'text',
+  rows: 3,
+}),
     defineField({
       name: 'categories',
       type: 'array',

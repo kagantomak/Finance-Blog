@@ -1,42 +1,44 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { getPosts, type SanityPost } from '../../sanity/queries'
 
-type Post = {
-  slug: string
-  title: string
-  date: string
-  excerpt: string
-  category: 'entrepreneurial' | 'quantitative' | 'fintech'
+const CATEGORY_COLORS: Record<string, string> = {
+  'entrepreneurial': '#e11d48',
+  'quantitative': '#2563eb',
+  'fintech': '#16a34a',
 }
 
-const posts: Post[] = [
-  {
-    slug: 'tbd',
-    title: 'TBD',
-    date: 'Jun 16, 2026',
-    excerpt: 'Coming soon.',
-    category: 'entrepreneurial',
-  },
-]
-
-const CATEGORY_COLORS = {
-  entrepreneurial: '#e11d48',
-  quantitative: '#2563eb',
-  fintech: '#16a34a',
+const CATEGORY_LABELS: Record<string, string> = {
+  'entrepreneurial': 'Entrepreneurial Experiments',
+  'quantitative': 'Quantitative Models',
+  'fintech': 'Fintech Tools',
 }
 
-const CATEGORY_LABELS = {
-  entrepreneurial: 'Entrepreneurial Experiments',
-  quantitative: 'Quantitative Models',
-  fintech: 'Fintech Tools',
+function getColor(post: SanityPost): string {
+  const slug = post.categories?.[0]?.slug ?? ''
+  return CATEGORY_COLORS[slug] ?? '#888'
 }
 
-function FolderCard({ post }: { post: Post }) {
+function getLabel(post: SanityPost): string {
+  const slug = post.categories?.[0]?.slug ?? ''
+  return CATEGORY_LABELS[slug] ?? 'Uncategorized'
+}
+
+function formatDate(dateStr: string): string {
+  if (!dateStr) return ''
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
+function FolderCard({ post }: { post: SanityPost }) {
   const [hovered, setHovered] = useState(false)
-  const color = CATEGORY_COLORS[post.category]
-  const label = CATEGORY_LABELS[post.category]
+  const color = getColor(post)
+  const label = getLabel(post)
 
   return (
     <div
@@ -54,7 +56,6 @@ function FolderCard({ post }: { post: Post }) {
         transition: 'height 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
       }}
     >
-      {/* Strip — always visible */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -76,11 +77,10 @@ function FolderCard({ post }: { post: Post }) {
           fontSize: 12,
           color: '#9ca3af',
         }}>
-          {post.date}
+          {formatDate(post.publishedAt)}
         </span>
       </div>
 
-      {/* Expanded content */}
       <div style={{
         padding: '0 24px 20px',
         opacity: hovered ? 1 : 0,
@@ -125,13 +125,22 @@ function FolderCard({ post }: { post: Post }) {
 }
 
 export default function BlogListPage() {
+  const [posts, setPosts] = useState<SanityPost[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    getPosts().then(data => {
+      setPosts(data)
+      setLoading(false)
+    })
+  }, [])
+
   return (
     <div style={{
       maxWidth: 720,
       margin: '0 auto',
       padding: '80px 24px 80px',
     }}>
-      {/* Header row */}
       <div style={{
         display: 'flex',
         alignItems: 'baseline',
@@ -182,7 +191,6 @@ export default function BlogListPage() {
         </div>
       </div>
 
-      {/* Folder stack */}
       <div style={{
         maxHeight: 400,
         overflowY: 'auto',
@@ -191,9 +199,27 @@ export default function BlogListPage() {
         gap: 2,
         paddingRight: 4,
       }}>
-        {posts.map(post => (
-          <FolderCard key={post.slug} post={post} />
-        ))}
+        {loading ? (
+          <p style={{
+            fontFamily: 'var(--font-geist-sans)',
+            fontSize: 14,
+            color: '#9ca3af',
+          }}>
+            Loading posts...
+          </p>
+        ) : posts.length === 0 ? (
+          <p style={{
+            fontFamily: 'var(--font-geist-sans)',
+            fontSize: 14,
+            color: '#9ca3af',
+          }}>
+            No posts yet.
+          </p>
+        ) : (
+          posts.map(post => (
+            <FolderCard key={post._id} post={post} />
+          ))
+        )}
       </div>
     </div>
   )

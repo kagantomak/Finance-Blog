@@ -5,6 +5,7 @@ import "./globals.css";
 import TopBar from "./components/TopBar";
 import SlideNav from "./components/SlideNav";
 import LayoutFooter from "./components/LayoutFooter";
+import LayoutShell from "./components/LayoutShell";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -26,8 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="h-full">
       <body className={`${geistSans.variable} ${geistMono.variable} ${bebasNeue.variable} antialiased min-h-screen flex flex-col bg-white text-neutral-900`}>
-        <TopBar />
-        <SlideNav />
+        <LayoutShell />
         <main className="flex-1 w-full">
           {children}
         </main>

@@ -9,16 +9,22 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother)
 
 export default function SmoothWrapper({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
-    const smoother = ScrollSmoother.create({
-      wrapper: '#smooth-wrapper',
-      content: '#smooth-content',
-      smooth: 1.2,
-      effects: false,
-      normalizeScroll: true,
-    })
+    let smoother: ReturnType<typeof ScrollSmoother.create> | null = null
+
+    const delay = setTimeout(() => {
+      smoother = ScrollSmoother.create({
+        wrapper: '#smooth-wrapper',
+        content: '#smooth-content',
+        smooth: 2,
+        smoothTouch: 0.1,
+        effects: false,
+        normalizeScroll: true,
+      })
+    }, 100)
 
     return () => {
-      smoother.kill()
+      clearTimeout(delay)
+      smoother?.kill()
     }
   }, [])
 
